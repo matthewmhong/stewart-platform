@@ -1,7 +1,7 @@
 # Status
 
 Where the project stands right now. **Edit this file in place each session**;
-`git log -p STATUS.md` is the history. Last updated 2026-10-09.
+`git log -p STATUS.md` is the history. Last updated 2026-12-25.
 
 ## Direction (since 2026-09-13)
 
@@ -34,8 +34,18 @@ Where the project stands right now. **Edit this file in place each session**;
 ## Requirements
 
 Everything follows from the ball. One fact links the plate to the ball:
-**1° of tilt accelerates the ball at 0.122 m/s²**, from `(5/7) g sin θ` for a
-solid ball rolling without slip.
+**1° of tilt accelerates the ball at 0.103 m/s²**, from `(3/5) g sin θ` for a
+ping-pong ball rolling without slip. The ball is a thin shell, `I ≈ ⅔ m r²`.
+
+**Corrected 2026-12-25.** Until then this section used `(5/7) g sin θ`
+(0.122 m/s² per degree), the factor for a *solid* sphere. A shell gets less
+acceleration from the same tilt, so the correction raises R1 from ≥ 4.5° to
+**≥ 5.0°** and R3 from ≥ 65°/s to **≥ 72°/s**, and loosens R2's bound from
+0.267° to 0.318° (the 0.25° budget stays). The evaluator, re-run on the design to build
+at R1 = 5.0° and R3 = 72°/s, still passes everything (table below).
+**Still at the old 4.5°:** `TILT_DEG` in `joystick.py`, `R1_DEG` in
+`tilt_test.py`, the roll and pitch defaults in `motion.py`, and the
+`Requirements` defaults in `stewart/performance.py` (4.5°, 65°/s).
 
 ### Inputs you choose
 
@@ -50,15 +60,15 @@ solid ball rolling without slip.
 
 | # | requirement | formula | value |
 |---|---|---|---|
-| R1 | **Tilt range**, every direction, at home height | `sin θ = 7 (4 x0 / τ²) / 5g`, × 1.25 for the `k = 0.2` slew profile: 4.18° at `τ = 0.7 s` | **≥ 4.5°** |
-| R2 | **Tilt precision**: resolution and repeatability together | drift `½ (5/7) g sin δ · τ² ≤ e` → `δ ≤ 0.267°` at ±8 mm / 0.7 s | **≤ 0.25° total** |
-| R3 | **Tilt speed** | swing `2 × R1` in `k τ` = 9° / 0.14 s | **≥ 65°/s** |
+| R1 | **Tilt range**, every direction, at home height | `sin θ = 5 (4 x0 / τ²) / 3g`, × 1.25 for the `k = 0.2` slew profile: 4.97° at `τ = 0.7 s` | **≥ 5.0°** |
+| R2 | **Tilt precision**: resolution and repeatability together | drift `½ (3/5) g sin δ · τ² ≤ e` → `δ ≤ 0.318°` at ±8 mm / 0.7 s | **≤ 0.25° total** |
+| R3 | **Tilt speed** | swing `2 × R1` in `k τ` = 10° / 0.14 s = 71.4°/s | **≥ 72°/s** |
 | R4 | **Loop latency**: camera + processing + servo | `0.1 τ` | **≤ 70 ms** (stage 2) |
 | R5 | **Torque** | holding load + ball, with margin | ≤ 25% of stall (sanity check) |
 
 What sets R2: any tilt error the loop can't remove, held for `τ`, lets the ball
-drift `½ (5/7) g sin δ τ²`. At `τ = 0.7 s`: 0.1° → 3.0 mm, 0.25° → 7.5 mm,
-0.5° → 15 mm. The error budget R2 has to hold is
+drift `½ (3/5) g sin δ τ²`. At `τ = 0.7 s`: 0.1° → 2.5 mm, 0.25° → 6.3 mm,
+0.5° → 12.6 mm. The error budget R2 has to hold is
 
     G × (servo deadband + gear backlash)  +  ball-joint play / r_p   ≤  0.25°
 
@@ -152,19 +162,23 @@ the trim table.
 
 | check | value | limit | |
 |---|---|---|---|
-| R1 tilt, every azimuth | 4.5° held, 14.4° of servo travel used | ≥ 4.5° | PASS |
+| R1 tilt, every azimuth | 5.0° held, 16.0° of servo travel used | ≥ 5.0° | PASS |
 | R2 tilt error (quadrature) | 0.140° | ≤ 0.25° | PASS |
-| R3 tilt rate | 80.7°/s | ≥ 65°/s | PASS |
+| R3 tilt rate | 80.7°/s | ≥ 72°/s | PASS |
 | rod-end misalignment, arm end (straight bolt) | 25.1° | ≤ ~30° | PASS |
 | rod-end misalignment, plate end (best bolt axis) | 4.2° | ≤ ~30° | PASS |
-| rod–rod | 20.1 mm | — | clear |
-| rod–own case / own bracket | 14.6 / 15.8 mm | — | clear |
-| rod–other case / other bracket | 36.9 / 44.8 mm | — | clear |
+| rod–rod | 20.2 mm | — | clear |
+| rod–own case / own bracket | 14.4 / 15.8† mm | — | clear |
+| rod–other case / other bracket | 36.9 / 44.8† mm | — | clear |
 | arm–other case | 42.4 mm | — | clear |
 | arm–arm | 30.8 mm | — | clear |
 
 Clearances as of 2026-09-18 with every part at its measured position along
 the shaft (bracket window face 22.21 mm behind the rod-end ball plane).
+Re-run 2026-12-25 over the corrected 5.0° envelope: R1–R3, the arm-end cone
+(25.07°, was 25.05°), rod–rod, the case clearances, arm–other case and
+arm–arm. † The bracket clearances and the plate-end angle were not re-run and
+are still the 4.5° figures.
 
 Supersedes the 2026-09-16 candidate (`r_b = 90, beta = 5`): the **horn
 extension** (32.3 × 12 × 4.95 mm, measured 2026-09-18) turned out to be the
@@ -182,11 +196,11 @@ d = 70, delta = 0` was never recorded, so these are checked after the fact:
 
 | varied | range tried | result |
 |---|---|---|
-| `r_p` | 55–80 | all pass; R3 falls from 100 to 69°/s as `r_p` grows |
+| `r_p` | 55–80 | all pass at the old R3; R3 falls from 100 to 69°/s as `r_p` grows, so at ≥ 72°/s (2026-12-25) `r_p = 80` fails (70.6°/s) and 55–75 pass |
 | `beta_p` | 20–50 | all pass; R2 0.180° at 20, flat at 0.135° from 40 up |
 | `d` | 55–90 | all pass; R1–R3 unchanged, only the home height moves (46–85 mm) |
 | `delta` | 0–40, 170 | R1–R3 pass, R2 improves slightly (0.124° at 40), **but the parts collide**: horn–horn 5.0 / 0.5 / 0.1 mm at 10 / 20 / 40, horn–case 0.0 at 170 (= −10) |
-| `a` | 18–26 | **18 fails R3** (64.5°/s); 20–26 pass, R2 rising with `a` |
+| `a` | 18–26 | **18 fails R3** (64.5°/s); 20–26 pass, R2 rising with `a`. At ≥ 72°/s (2026-12-25) **18–20 fail** (64.5 / 68.1 / 71.7°/s) and 21–26 pass; the as-built 22.5 gives 80.7 |
 
 So the design sits in a flat passing region: the values are *a* passing
 point, not an optimum, which is what "simplest that passes" asked for.

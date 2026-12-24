@@ -1185,3 +1185,24 @@ compares what I measure with what was asked. `r2` goes to the same 3° tilt
 ten times, half from level and half from 6°. The scatter within each half is
 repeatability, and the gap between the halves is the deadband the loop will
 never see. Neither has been run yet.
+
+## 25 December
+
+**The ball is a shell, not a solid.** Every requirement in this log used
+`(5/7) g sin θ`, the rolling factor for a solid sphere. A ping-pong ball is a
+thin shell, `I ≈ ⅔ m r²`, so the same tilt gives it `(3/5) g sin θ`:
+0.103 m/s² per degree, not 0.122. The minimum tilt to arrest a 200 mm/s ball
+within 100 mm rises from 1.635° to 1.95°.
+
+The requirements move with it. R1 now needs 4.97°, more than the 4.5° I set,
+so it becomes ≥ 5.0°, and R3, which is two R1 swings in 0.14 s, becomes
+≥ 72°/s. R2 goes the other way: a shell drifts less for the same tilt error,
+so its bound loosens from 0.267° to 0.318°, and the 0.25° budget has more
+room. Re-run on the design to build at the new numbers, the evaluator passes
+everything: 5.0° held in every azimuth with 16.0° of servo travel, R3 still
+80.7°/s, the arm-end rod end at 25.1°. What changed is the margin around the
+design. In the one-parameter check, `r_p = 80` and `a = 19` or `20` would now
+fail R3.
+
+The entries above keep the numbers they were written with; `STATUS.md` has the
+corrected set. The joystick and the tilt test still command 4.5°.

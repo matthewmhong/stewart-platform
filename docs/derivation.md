@@ -580,6 +580,15 @@ ones wanted; neither question is asked here.
   where they should: the recovery requirement at `tau = 1.0 s` is 1.636°, the same
   0.2 m/s² of acceleration by a different route.
 
+  **Corrected 2026-12-25: the ball is a shell.** Both framings above use the
+  solid-sphere factor (`5/7`, `7/5`). A ping-pong ball is a thin shell,
+  `I ≈ ⅔ m r²`, so the plate gives it `(3/5) g sin(tilt)` and
+  `sin(tilt) = 5acc/3g`. That raises `sin(tilt)` by `25/21 ≈ 1.19` in both
+  framings: the arrest minimum becomes **1.95°** (was 1.635°) and the Phase 0
+  recovery requirement **7.81°** (was 6.558°). The figures above are kept as
+  computed; the 10.529° envelope was built on the same factor and is not
+  recomputed. The current requirements, corrected, are in `STATUS.md`.
+
 - ~~Ball travel during a 150 ms latency window at 300 mm/s: **45 mm**.~~
   **Struck 2026-09-05.** The 300 mm/s was withdrawn 2026-09-03 as invented, and
   nothing depends on the bullet any more: the envelope's latency term is
